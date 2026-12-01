@@ -3,18 +3,15 @@ const fs = require("fs");
 const path = require("path");
 const router = express.Router();
 const paymentController = require("../controllers/paymentController");
+const { getInvoicesDir } = require("../utils/invoiceGenerator");
 
 // Create Midtrans transaction
 router.post("/checkout", paymentController.createSnapTransaction);
 
 // Download invoice PDF
 router.get("/invoice/:orderId/download", (req, res) => {
-  const orderId = req.params.orderId;
-  const invoicePath = path.join(
-    __dirname,
-    "../public/invoices",
-    `${orderId}.pdf`
-  );
+  const orderId = path.basename(req.params.orderId);
+  const invoicePath = path.join(getInvoicesDir(), `${orderId}.pdf`);
 
   if (!fs.existsSync(invoicePath)) {
     return res.status(404).json({ message: "Invoice not found" });
