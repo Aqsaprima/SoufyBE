@@ -26,7 +26,7 @@ app.use(
       return callback(new Error(`Not allowed by CORS: ${origin}`));
     },
     credentials: true,
-  })
+  }),
 );
 
 const accountRoutes = require("./routes/accountRoutes");
@@ -42,9 +42,6 @@ const { getInvoicesDir } = require("./utils/invoiceGenerator");
 
 app.use("/invoices", express.static(getInvoicesDir()));
 
-// =======================
-// 🟢 HEALTHCHECK ROUTE
-// =======================
 app.get("/health", (req, res) => {
   res.status(200).json({
     status: "OK",
@@ -53,9 +50,6 @@ app.get("/health", (req, res) => {
   });
 });
 
-// =======================
-// CONNECT TO MONGODB
-// =======================
 mongoose
   .connect(process.env.MONGO_URI || "mongodb://127.0.0.1:27017/soufy", {
     useNewUrlParser: true,
@@ -64,9 +58,6 @@ mongoose
   .then(() => console.log("✅ MongoDB connected"))
   .catch((err) => console.error("❌ MongoDB connection error:", err));
 
-// =======================
-// MOUNT ROUTERS
-// =======================
 app.use("/api/accounts", accountRoutes);
 app.use("/api/carts", cartRoutes);
 app.use("/api/categories", categoryRoutes);
@@ -76,9 +67,6 @@ app.use("/api/payments", paymentRoutes);
 app.use("/api/reviews", reviewRoutes);
 app.use("/api/guestbook", guestBookRoutes);
 
-// =======================
-// START SERVER / EXPORT FOR VERCEL
-// =======================
 if (require.main === module) {
   const PORT = process.env.PORT || 3000;
   app.listen(PORT, () => console.log(`🚀 Server running on port ${PORT}`));
